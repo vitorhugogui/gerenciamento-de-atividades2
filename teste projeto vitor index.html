@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>gerenciamento de atividades</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "jspdf": "https://esm.sh/jspdf@2.5.1"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- Background visuals -->
+    <div class="bg-decor">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Main card -->
+    <div class="card" id="main-card">
+      <!-- LOGIN SCREEN -->
+      <div id="screen-login" class="screen active">
+        <div class="card-header">
+          <div class="logo-mark">CE</div>
+          <div class="card-title-group">
+            <h1>gerenciamento de atividades</h1>
+            <p>Registro de presença em eventos acadêmicos</p>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-button active" data-role="organizer">Organizador</button>
+          <button class="tab-button" data-role="participant">Participante</button>
+        </div>
+
+        <form id="login-form" class="form">
+          <input type="hidden" id="login-role" value="organizer" />
+          <div class="form-row">
+            <label for="login-user">Usuário</label>
+            <input id="login-user" type="text" autocomplete="username" required />
+          </div>
+          <div class="form-row">
+            <label for="login-pass">Senha</label>
+            <input id="login-pass" type="password" autocomplete="current-password" required />
+          </div>
+          <div class="form-actions main">
+            <button type="submit" class="btn primary">Entrar</button>
+          </div>
+          <div class="form-links">
+            <button type="button" class="link" id="link-create-account">Criar conta</button>
+            <button type="button" class="link" id="link-forgot">Esqueceu a senha?</button>
+          </div>
+          <p class="error-text" id="login-error"></p>
+        </form>
+      </div>
+
+      <!-- ORGANIZER DASHBOARD -->
+      <div id="screen-organizer" class="screen">
+        <div class="screen-header">
+          <div>
+            <h2>Meus eventos</h2>
+            <p id="organizer-info"></p>
+          </div>
+          <button id="btn-logout-organizer" class="btn ghost">Sair</button>
+        </div>
+
+        <div class="toolbar">
+          <button id="btn-new-event" class="btn primary small">Criar evento</button>
+        </div>
+
+        <div class="list" id="organizer-events-list"></div>
+
+        <div id="organizer-empty" class="empty-state">
+          Nenhum evento criado ainda.
+        </div>
+      </div>
+
+      <!-- PARTICIPANT DASHBOARD -->
+      <div id="screen-participant" class="screen">
+        <div class="screen-header">
+          <div>
+            <h2>Eventos</h2>
+            <p id="participant-info"></p>
+          </div>
+          <button id="btn-logout-participant" class="btn ghost">Sair</button>
+        </div>
+
+        <form id="form-find-event" class="form form-inline">
+          <div class="form-row full">
+            <label for="code-search">Localizar evento (código)</label>
+            <input id="code-search" type="text" placeholder="Ex: ASD AKE TRS 1SD" />
+          </div>
+          <div class="form-actions inline">
+            <button type="submit" class="btn primary small">Buscar</button>
+          </div>
+        </form>
+        <p class="error-text" id="participant-search-error"></p>
+
+        <div class="list" id="participant-events-list"></div>
+        <div id="participant-empty" class="empty-state">
+          Você ainda não registrou presença em nenhum evento.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+
+  <!-- Organizer signup -->
+  <div class="modal" id="modal-organizer-signup">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Criar conta de Organizador</h3>
+      </div>
+      <form id="form-organizer-signup" class="form">
+        <div class="form-row">
+          <label for="org-inst">Instituição</label>
+          <input id="org-inst" type="text" required />
+        </div>
+        <div class="form-row">
+          <label for="org-inst-photo">Foto da instituição</label>
+          <input id="org-inst-photo" type="file" accept="image/*" />
+        </div>
+        <div class="form-row">
+          <label for="org-name">Nome completo</label>
+          <input id="org-name" type="text" required />
+        </div>
+        <div class="form-row">
+          <label for="org-user">Usuário</label>
+          <input id="org-user" type="text" required />
+        </div>
+        <div class="form-row">
+          <label for="org-email">E-mail</label>
+          <input id="org-email" type="email" required />
+        </div>
+        <div class="form-row">
+          <label for="org-birth">Data de nascimento</label>
+          <input id="org-birth" type="date" required />
+        </div>
+        <div class="form-row">
+          <label for="org-pass">Senha</label>
+          <input id="org-pass" type="password" required />
+          <div class="hint" id="org-pass-hint">
+            Mínimo 8 caracteres com letras, números e símbolo.
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="org-pass2">Confirmar senha</label>
+          <input id="org-pass2" type="password" required />
+          <div class="hint" id="org-pass2-hint">
+            Repita a mesma senha.
+          </div>
+        </div>
+        <p class="error-text" id="org-signup-error"></p>
+        <div class="form-actions spaced">
+          <button type="button" class="btn ghost" id="org-cancel" data-close-modal>Cancelar</button>
+          <button type="button" class="btn ghost" id="org-signup-clear">Limpar</button>
+          <button type="submit" class="btn primary">Avançar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Participant signup -->
+  <div class="modal" id="modal-participant-signup">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Criar conta de Participante</h3>
+      </div>
+      <form id="form-participant-signup" class="form">
+        <div class="form-row">
+          <label for="part-name">Nome completo</label>
+          <input id="part-name" type="text" required />
+        </div>
+        <div class="form-row">
+          <label for="part-inst">Instituição</label>
+          <input id="part-inst" type="text" placeholder="Instituição (ex.: Universidade X)" />
+        </div>
+        <div class="form-row">
+          <label for="part-cpf">CPF</label>
+          <input id="part-cpf" type="text" placeholder="Somente números" maxlength="14" required />
+          <div class="hint" id="part-cpf-hint">Informe o CPF (validação brasileira).</div>
+        </div>
+        <div class="form-row">
+          <label for="part-user">Usuário</label>
+          <input id="part-user" type="text" required />
+        </div>
+        <div class="form-row">
+          <label for="part-email">E-mail</label>
+          <input id="part-email" type="email" required />
+        </div>
+        <div class="form-row">
+          <label for="part-birth">Data de nascimento</label>
+          <input id="part-birth" type="date" required />
+        </div>
+        <div class="form-row">
+          <label for="part-pass">Senha</label>
+          <input id="part-pass" type="password" required />
+          <div class="hint" id="part-pass-hint">
+            Mínimo 8 caracteres com letras, números e símbolo.
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="part-pass2">Confirmar senha</label>
+          <input id="part-pass2" type="password" required />
+          <div class="hint" id="part-pass2-hint">
+            Repita a mesma senha.
+          </div>
+        </div>
+        <p class="error-text" id="part-signup-error"></p>
+        <div class="form-actions spaced">
+          <button type="button" class="btn ghost" data-close-modal>Cancelar</button>
+          <button type="button" class="btn ghost" id="part-signup-clear">Limpar</button>
+          <button type="submit" class="btn primary">Avançar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Forgot password -->
+  <div class="modal" id="modal-forgot">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Recuperar senha</h3>
+      </div>
+      <form id="form-forgot" class="form">
+        <input type="hidden" id="forgot-role" />
+        <div class="form-row">
+          <label for="forgot-email">E-mail</label>
+          <input id="forgot-email" type="email" required />
+        </div>
+        <div class="form-row">
+          <label for="forgot-user">Usuário</label>
+          <input id="forgot-user" type="text" required />
+        </div>
+        <div class="form-row">
+          <label for="forgot-birth">Data de nascimento</label>
+          <input id="forgot-birth" type="date" required />
+        </div>
+        <p class="hint">Se os dados estiverem corretos, enviaremos instruções para redefinir sua senha.</p>
+        <p class="error-text" id="forgot-error"></p>
+        <p class="success-text" id="forgot-success"></p>
+        <div class="form-actions spaced">
+          <button type="button" class="btn ghost" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn primary">Enviar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create event -->
+  <div class="modal" id="modal-event">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Novo evento</h3>
+      </div>
+      <form id="form-event" class="form">
+        <div class="form-row">
+          <label for="event-photo">Imagem do evento</label>
+          <input id="event-photo" type="file" accept="image/*" />
+        </div>
+        <div class="form-row">
+          <label for="event-name">Nome do evento</label>
+          <input id="event-name" type="text" required />
+        </div>
+        <div class="form-row">
+          <label for="event-date">Data</label>
+          <input id="event-date" type="date" required />
+        </div>
+        <div class="form-row">
+          <label for="event-time">Horário</label>
+          <input id="event-time" type="time" required />
+        </div>
+        <div class="form-row">
+          <label for="event-format">Formato</label>
+          <select id="event-format" required>
+            <option value="presencial">Presencial</option>
+            <option value="online">On-line</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="event-location">Local do evento</label>
+          <input id="event-location" type="text" placeholder="Endereço ou link" required />
+        </div>
+        <div class="form-row">
+          <label for="event-code">Código do evento</label>
+          <div class="inline-input">
+            <input id="event-code" type="text" readonly />
+            <button type="button" class="btn ghost small" id="btn-generate-code">Gerar</button>
+          </div>
+          <div class="hint">Formato: AAA BBB CCC 1DD</div>
+        </div>
+        <p class="error-text" id="event-error"></p>
+        <div class="form-actions spaced">
+          <button type="button" class="btn ghost" data-close-modal>Cancelar</button>
+          <button type="button" class="btn ghost" id="event-clear">Limpar</button>
+          <button type="submit" class="btn primary">Confirmar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Event details (organizer view) -->
+  <div class="modal" id="modal-event-details">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <div>
+          <h3 id="details-title"></h3>
+          <p id="details-subtitle"></p>
+          <p class="code-pill" id="details-code"></p>
+        </div>
+        <button class="btn ghost small" data-close-modal>Fechar</button>
+      </div>
+
+      <div class="details-row">
+        <div class="details-column">
+          <h4>Informações</h4>
+          <div id="details-info"></div>
+        </div>
+        <div class="details-column">
+          <h4>Exportar lista de presença</h4>
+          <div class="form-actions">
+            <button id="btn-export-csv" class="btn primary small">Excel (CSV)</button>
+            <button id="btn-export-pdf" class="btn ghost small">PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <h4>Presenças registradas</h4>
+      <div class="table-wrapper">
+        <table class="table" id="details-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Participante</th>
+              <th>CPF</th>
+              <th>Data/Hora</th>
+              <th>IP do aparelho</th>
+              <th>Localização</th>
+              <th>Arquivo</th>
+            </tr>
+          </thead>
+          <tbody id="details-body"></tbody>
+        </table>
+        <div id="details-empty" class="empty-state small">
+          Nenhuma presença registrada ainda.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Participant event / check-in -->
+  <div class="modal" id="modal-participant-event">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h3 id="p-event-title"></h3>
+          <p id="p-event-subtitle"></p>
+          <p class="code-pill" id="p-event-code"></p>
+        </div>
+        <button class="btn ghost small" data-close-modal>Fechar</button>
+      </div>
+
+      <form id="form-checkin" class="form">
+        <div class="form-row">
+          <label for="check-name">Nome completo</label>
+          <input id="check-name" type="text" required />
+        </div>
+        <div class="form-row">
+          <label for="check-cpf">CPF</label>
+          <input id="check-cpf" type="text" placeholder="Somente números" required />
+        </div>
+        <div class="form-row">
+          <label for="check-birth">Data de nascimento</label>
+          <input id="check-birth" type="date" required />
+        </div>
+        <div class="form-row">
+          <label for="check-inst">Instituição</label>
+          <input id="check-inst" type="text" required />
+        </div>
+        <div class="form-row">
+          <label>Localização</label>
+          <div class="inline-input">
+            <input id="check-location" type="text" readonly placeholder="Não obtida ainda" />
+            <button type="button" class="btn ghost small" id="btn-get-location">Registrar</button>
+          </div>
+          <div class="hint" id="location-hint">Usa o GPS do dispositivo (se permitido).</div>
+        </div>
+        <div class="form-row">
+          <label for="check-file">Imagem ou documento</label>
+          <input id="check-file" type="file" accept="image/*,application/pdf" />
+        </div>
+        <p class="error-text" id="checkin-error"></p>
+        <div class="form-actions spaced">
+          <button type="button" class="btn ghost" id="checkin-cancel" data-close-modal>Cancelar</button>
+          <button type="button" class="btn ghost" id="checkin-clear">Limpar</button>
+          <button type="submit" class="btn primary">Validar presença</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Success presence -->
+  <div class="modal" id="modal-success">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Presença registrada com sucesso</h3>
+      </div>
+      <p>Sua confirmação foi registrada neste evento.</p>
+      <div class="form-actions main">
+        <button class="btn primary" id="success-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm delete event (styled like the app) -->
+  <div class="modal" id="modal-confirm-delete">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Excluir evento</h3>
+      </div>
+      <p id="confirm-delete-message">Deseja excluir este evento?</p>
+      <div class="form-actions spaced">
+        <button type="button" class="btn ghost" data-close-modal id="confirm-delete-cancel">Cancelar</button>
+        <button type="button" class="btn primary" id="confirm-delete-ok">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic info modal for signup success -->
+  <div class="modal" id="modal-info">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-info-title">Sucesso</h3>
+      </div>
+      <p id="modal-info-message"></p>
+      <div class="form-actions main">
+        <button class="btn primary" id="modal-info-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
